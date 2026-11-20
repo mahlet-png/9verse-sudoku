@@ -1,2 +1,2 @@
-# 9vesrse sudoku
+# 9verse sudoku
 sudoku game 
