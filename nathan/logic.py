@@ -24,3 +24,34 @@ def set_cell(self, row, col, value):
         self.board[row][col] = value
         return True
 
+
+def find_conflicts(self, row, col):
+    if not (0 <= row < 9 and 0 <= col < 9):
+        return []
+
+val = self.board[row][col]
+if val == 0:
+    return []
+
+conflicts = []
+
+for c in range(9):
+    if c != col and self.board[row][c] == val:
+        conflicts.append((row, c))
+
+
+for r in range(9):
+    if r != row and self.board[r][col] == val:
+        if (r, col) not in conflicts:
+            conflicts.append((r, col))
+
+ 
+box_row_start = (row // 3) * 3
+box_col_start = (col // 3) * 3
+for r in range(box_row_start, box_row_start + 3):
+    for c in range(box_col_start, box_col_start + 3):
+        if (r, c) != (row, col) and self.board[r][c] == val:
+            if (r, c) not in conflicts:
+                conflicts.append((r, c))
+
+return conflicts
