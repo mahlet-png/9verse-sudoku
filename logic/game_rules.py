@@ -64,3 +64,15 @@ def is_valid_board(self):
             if self.find_conflicts(r, c):
                     return False
         return True
+
+
+def is_won(self):
+
+        for r in range(9):
+            for c in range(9):
+                
+                if self.board[r][c] == 0:
+                    return False
+
+        
+        return self.is_valid_board()
