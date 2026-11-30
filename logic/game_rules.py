@@ -55,3 +55,12 @@ for r in range(box_row_start, box_row_start + 3):
                 conflicts.append((r, c))
 
 return conflicts
+
+
+
+def is_valid_board(self):
+    for r in range(9):
+        for c in range(9):
+            if self.find_conflicts(r, c):
+                    return False
+        return True
