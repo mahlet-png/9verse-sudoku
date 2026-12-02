@@ -76,3 +76,29 @@ def is_won(self):
 
         
         return self.is_valid_board()
+
+
+
+self.solution = [row[:] for row in solution] if solution else None
+        self.check_count = 0
+# I added a count that shows how many times the user has checked their solution.
+# This is used to tell the user how much aid he needed to complete the puzzle.
+# It also helps to prevent the user from checking their solution too many times, wich could be considerated as cheating.
+
+
+def check(self):
+       
+        self.check_count += 1
+
+        if self.solution is None:
+            return []
+
+        wrong_cells = []
+
+        for r in range(9):
+            for c in range(9):
+                val = self.board[r][c]
+                if val != 0 and val != self.solution[r][c]:
+                    wrong_cells.append((r, c))
+
+        return wrong_cells
