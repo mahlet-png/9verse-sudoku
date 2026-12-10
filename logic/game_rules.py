@@ -102,3 +102,26 @@ def check(self):
                     wrong_cells.append((r, c))
 
         return wrong_cells
+
+
+def is_safe(board, row, col, num):
+    """Retourne True si placer `num` en (row, col) est autorisé dans `board`."""
+    # 1. Vérifier la ligne `row`
+    for c in range(9):
+        if board[row][c] == num:
+            return False
+
+    # 2. Vérifier la colonne `col`
+    for r in range(9):
+        if board[r][col] == num:
+            return False
+
+    # 3. Vérifier le bloc 3x3 correspondant
+    box_row_start = (row // 3) * 3
+    box_col_start = (col // 3) * 3
+    for r in range(box_row_start, box_row_start + 3):
+        for c in range(box_col_start, box_col_start + 3):
+            if board[r][c] == num:
+                return False
+
+    return True
