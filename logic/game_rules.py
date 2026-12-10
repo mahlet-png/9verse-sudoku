@@ -105,18 +105,15 @@ def check(self):
 
 
 def is_safe(board, row, col, num):
-    """Retourne True si placer `num` en (row, col) est autorisé dans `board`."""
-    # 1. Vérifier la ligne `row`
+
     for c in range(9):
         if board[row][c] == num:
             return False
 
-    # 2. Vérifier la colonne `col`
     for r in range(9):
         if board[r][col] == num:
             return False
 
-    # 3. Vérifier le bloc 3x3 correspondant
     box_row_start = (row // 3) * 3
     box_col_start = (col // 3) * 3
     for r in range(box_row_start, box_row_start + 3):
@@ -125,3 +122,6 @@ def is_safe(board, row, col, num):
                 return False
 
     return True
+
+
+    
