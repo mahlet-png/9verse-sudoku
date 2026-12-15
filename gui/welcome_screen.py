@@ -46,6 +46,6 @@ class WelcomeScreen:
         # gently pulsing "click to begin" line
         pulse = 0.5 + 0.5 * math.sin(self.time_ms / 450)
         prompt = get_font(30).render(TEXT["welcome_prompt"], True,
-                                     COLORS["text_dark"])
+                                     COLORS["white"])
         prompt.set_alpha(int(120 + 135 * pulse))
         surf.blit(prompt, prompt.get_rect(center=(WIDTH // 2, HEIGHT - 48)))

@@ -26,10 +26,10 @@ class LevelScreen:
             rect = (left, top + i * (height + gap), width, height)
             self.level_buttons.append(
                 Button(rect, label, lambda k=key: self.app.start_game(k),
-                       font_size=40, accent_color=COLORS["purple"]))
+                       font_size=40, accent_color=COLORS["accent"]))
         self.back_button = Button((40, HEIGHT - 90, 150, 56), TEXT["back"],
                                   lambda: self.app.goto("welcome"), 28,
-                                  accent_color=COLORS["purple"])
+                                  accent_color=COLORS["accent"])
         self.buttons = self.level_buttons + [self.back_button]
 
     # -------------------------------------------------------------- events
@@ -56,7 +56,7 @@ class LevelScreen:
                    alpha=200)
         draw_text(surf, TEXT["level_title"], get_title_font(58),
                   COLORS["white"], center=(WIDTH // 2, 130))
-        draw_text(surf, TEXT["level_hint"], get_font(22), COLORS["purple"],
+        draw_text(surf, TEXT["level_hint"], get_font(22), COLORS["button_active"],
                   center=(WIDTH // 2, 170))
         for button in self.buttons:
             button.draw(surf)

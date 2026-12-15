@@ -81,7 +81,7 @@ class GameScreen:
             rect = (PAD_X, PAD_Y + (digit - 1) * CELL, PAD_W, PAD_H)
             self.pad_buttons.append(
                 Button(rect, str(digit), lambda d=digit: self._enter_digit(d),
-                       font_size=34, accent_color=COLORS["purple"]))
+                       font_size=34, accent_color=COLORS["accent"]))
 
         right_x = 912
         actions = [
@@ -93,28 +93,28 @@ class GameScreen:
         ]
         self.action_buttons = [
             Button((right_x, y, 286, 52), label, callback, font_size=24,
-                   accent_color=COLORS["purple"])
+                   accent_color=COLORS["accent"])
             for label, y, callback in actions
         ]
         self.menu_button = Button((1138, 14, 100, 44), "Menu",
                                   lambda: self._open_overlay("menu"), font_size=20,
-                                  accent_color=COLORS["purple"])
+                                  accent_color=COLORS["accent"])
 
         self.menu_buttons = [
             Button((490, 330, 300, 64), "Resume",
                    lambda: self._open_overlay(None), font_size=28,
-                   accent_color=COLORS["purple"]),
+                   accent_color=COLORS["accent"]),
             Button((490, 410, 300, 64), "Back to levels",
                    lambda: self.app.goto("levels"), font_size=28,
-                   accent_color=COLORS["purple"]),
+                   accent_color=COLORS["accent"]),
         ]
         self.win_buttons = [
             Button((490, 390, 300, 64), "Play again",
                    lambda: self.app.start_game(self.level), font_size=28,
-                   accent_color=COLORS["purple"]),
+                   accent_color=COLORS["accent"]),
             Button((490, 470, 300, 64), "Choose level",
                    lambda: self.app.goto("levels"), font_size=28,
-                   accent_color=COLORS["purple"]),
+                   accent_color=COLORS["accent"]),
         ]
 
     def _open_overlay(self, overlay):
@@ -231,7 +231,7 @@ class GameScreen:
         surf.blit(self.background, (0, 0))
         pygame.draw.rect(surf, COLORS["navy_dark"], (912, 74, 286, 145),
                          border_radius=18)
-        draw_text(surf, TEXT["time"], get_font(24), COLORS["purple"],
+        draw_text(surf, TEXT["time"], get_font(24), COLORS["button_active"],
                   center=(1055, 105))
         draw_text(surf, format_time(self.elapsed_ms), get_font(52),
                   COLORS["white"], center=(1055, 160))
@@ -246,7 +246,7 @@ class GameScreen:
 
         if getattr(self.game, "hints_used", 0):
             draw_text(surf, "Hints: %d" % self.game.hints_used,
-                      get_font(18), COLORS["purple"], center=(1055, 690))
+                      get_font(18), COLORS["button_active"], center=(1055, 690))
 
         if self.overlay == "menu":
             self._draw_overlay(surf, TEXT["menu_title"], self.menu_buttons)
@@ -266,4 +266,4 @@ class GameScreen:
     def _draw_win_overlay(self, surf):
         self._draw_overlay(surf, TEXT["win_title"], self.win_buttons)
         draw_text(surf, TEXT["win_time"].format(time=format_time(self.elapsed_ms)),
-                  get_font(24), COLORS["purple"], center=(640, 350))
+                  get_font(24), COLORS["button_active"], center=(640, 350))

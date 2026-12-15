@@ -41,18 +41,19 @@ TEXT = {
 }
 
 COLORS = {
-    "navy": (54, 48, 128),            # normal empty cell / button fill
-    "navy_dark": (36, 32, 98),        # given cells, panels
-    "navy_light": (88, 82, 170),      # hover
-    "peer": (68, 62, 144),            # row / column / box of the selection
-    "selected": (112, 106, 214),
-    "conflict": (192, 52, 84),        # duplicate digits (S5)
-    "wrong": (226, 120, 32),          # cells marked by "Check" (S7)
-    "white": (255, 255, 255),
-    "gold": (255, 226, 128),          # player's own digits + highlights
-    "text_dark": (36, 32, 98),
-    "dim": (10, 8, 40, 175),          # translucent overlay behind pop-ups
-    "purple": (196, 160, 255),
+    "navy": (16, 27, 82),
+    "navy_dark": (8, 15, 53),
+    "button_bg": (56, 77, 154),
+    "button_active": (83, 107, 194),
+    "accent": (37, 55, 125),
+    "fixed_cell": (52, 74, 145),
+    "empty_cell": (247, 245, 255),
+    "peer": (83, 107, 194),
+    "selected": (185, 200, 255),
+    "conflict": (192, 52, 84),
+    "wrong": (226, 120, 32),
+    "white": (247, 247, 255),
+    "dim": (10, 8, 40, 175),
 }
 
 
@@ -97,8 +98,8 @@ def load_image(filename, size=None, alpha=True):
 
 def gradient_background():
     surf = pygame.Surface((WIDTH, HEIGHT))
-    top = (15, 12, 52)
-    bottom = (74, 66, 155)
+    top = COLORS["navy"]
+    bottom = COLORS["navy_dark"]
     for y in range(HEIGHT):
         t = y / max(1, HEIGHT - 1)
         color = tuple(int(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
@@ -126,7 +127,7 @@ def draw_panel(surf, rect, color, alpha=255, radius=18):
 
 class Button:
     def __init__(self, rect, label="", callback=None, font_size=24,
-                 caption=None, enabled=True, accent_color=COLORS["gold"]):
+                 caption=None, enabled=True, accent_color=COLORS["accent"]):
         self.rect = pygame.Rect(rect)
         self.label = label
         self.callback = callback
@@ -147,7 +148,7 @@ class Button:
         return False
 
     def draw(self, surf):
-        color = COLORS["navy_light"] if self.hovered else COLORS["navy"]
+        color = COLORS["button_active"] if self.hovered else COLORS["button_bg"]
         if not self.enabled:
             color = COLORS["navy_dark"]
         pygame.draw.rect(surf, color, self.rect, border_radius=12)
