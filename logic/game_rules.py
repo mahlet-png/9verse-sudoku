@@ -3,6 +3,8 @@ class SudokuGame:
     def __init__(self, initial_board):
         self.initial_board = [row[:] for row in initial_board]
         self.board = [row[:] for row in initial_board]
+        self.solution = None
+        self.check_count = 0
 
 
 def is_given(self, row, col):
