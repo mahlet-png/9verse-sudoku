@@ -37,7 +37,7 @@ from .grid import SudokuGrid
 
 # ---- layout (pixels, 1280 x 720) ---------------------------------------
 GRID_X, GRID_Y, CELL = 207, 64, 71            # 9 * 71 = 639 px board
-PAD_X, PAD_Y, PAD_W, PAD_H = 74, 66, 72, 70   # left 1-9 number strip
+PAD_X, PAD_Y, PAD_W, PAD_H = 74, GRID_Y, 72, 70
 TIME_BOX = (912, 74, 286, 145)
 
 # map keyboard keys to digits (top row and numeric keypad)
@@ -78,8 +78,7 @@ class GameScreen:
     def _build_buttons(self):
         self.pad_buttons = []
         for digit in range(1, 10):
-            row, col = (digit - 1) // 3, (digit - 1) % 3
-            rect = (PAD_X + col * 76, 194 + row * 76, 72, 70)
+            rect = (PAD_X, PAD_Y + (digit - 1) * CELL, PAD_W, PAD_H)
             self.pad_buttons.append(
                 Button(rect, str(digit), lambda d=digit: self._enter_digit(d),
                        font_size=34))
@@ -87,11 +86,10 @@ class GameScreen:
         right_x = 912
         actions = [
             ("Erase", 235, lambda: self._erase()),
-            ("Note", 300, lambda: self._toggle_note_mode()),
-            ("Hint", 365, lambda: self._hint()),
-            ("Undo", 430, lambda: self.game.undo()),
-            ("Check", 495, lambda: self._check()),
-            ("Restart", 560, lambda: self._restart()),
+            ("Hint", 305, lambda: self._hint()),
+            ("Undo", 375, lambda: self.game.undo()),
+            ("Check", 445, lambda: self._check()),
+            ("Restart", 515, lambda: self._restart()),
         ]
         self.action_buttons = [
             Button((right_x, y, 286, 52), label, callback, font_size=24)
