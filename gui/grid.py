@@ -52,7 +52,7 @@ class SudokuGrid:
         self._draw_lines(surf)
 
         if selected is not None:                         # selection outline
-            pygame.draw.rect(surf, COLORS["gold"],
+            pygame.draw.rect(surf, COLORS["purple"],
                              self.cell_rect(*selected).inflate(-2, -2), 4)
 
     def _draw_cell(self, surf, game, row, col, selected, wrong, conflicts):
@@ -80,7 +80,7 @@ class SudokuGrid:
             if given:
                 font, color = self.given_font, COLORS["white"]
             else:
-                font, color = self.digit_font, COLORS["gold"]
+                font, color = self.digit_font, COLORS["purple"]
             text = font.render(str(value), True, color)
             surf.blit(text, text.get_rect(center=rect.center))
         else:
@@ -91,17 +91,17 @@ class SudokuGrid:
                     note_col = (note - 1) % 3
                     center = (rect.left + (note_col + 0.5) * rect.width / 3,
                               rect.top + (note_row + 0.5) * rect.height / 3)
-                    text = self.note_font.render(str(note), True, COLORS["gold"])
+                    text = self.note_font.render(str(note), True, COLORS["purple"])
                     surf.blit(text, text.get_rect(center=center))
 
     def _draw_lines(self, surf):
         for row in range(10):
             width = self.THICK if row % 3 == 0 else self.THIN
             y = self.rect.top + row * self.cell
-            pygame.draw.line(surf, COLORS["gold"], (self.rect.left, y),
+            pygame.draw.line(surf, COLORS["purple"], (self.rect.left, y),
                              (self.rect.right, y), width)
         for col in range(10):
             width = self.THICK if col % 3 == 0 else self.THIN
             x = self.rect.left + col * self.cell
-            pygame.draw.line(surf, COLORS["gold"], (x, self.rect.top),
+            pygame.draw.line(surf, COLORS["purple"], (x, self.rect.top),
                              (x, self.rect.bottom), width)

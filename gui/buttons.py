@@ -52,7 +52,7 @@ COLORS = {
     "gold": (255, 226, 128),          # player's own digits + highlights
     "text_dark": (36, 32, 98),
     "dim": (10, 8, 40, 175),          # translucent overlay behind pop-ups
-    "purple": (255, 226, 128),
+    "purple": (196, 160, 255),
 }
 
 
@@ -126,13 +126,14 @@ def draw_panel(surf, rect, color, alpha=255, radius=18):
 
 class Button:
     def __init__(self, rect, label="", callback=None, font_size=24,
-                 caption=None, enabled=True):
+                 caption=None, enabled=True, accent_color=COLORS["gold"]):
         self.rect = pygame.Rect(rect)
         self.label = label
         self.callback = callback
         self.font = get_font(font_size)
         self.caption = caption
         self.enabled = enabled
+        self.accent_color = accent_color
         self.hovered = False
 
     def handle_event(self, event):
@@ -150,10 +151,10 @@ class Button:
         if not self.enabled:
             color = COLORS["navy_dark"]
         pygame.draw.rect(surf, color, self.rect, border_radius=12)
-        pygame.draw.rect(surf, COLORS["gold"], self.rect, 2, border_radius=12)
+        pygame.draw.rect(surf, self.accent_color, self.rect, 2, border_radius=12)
         if self.label:
             draw_text(surf, self.label, self.font, COLORS["white"],
                       center=self.rect.center)
         if self.caption:
-            draw_text(surf, self.caption, get_font(14), COLORS["gold"],
+            draw_text(surf, self.caption, get_font(14), self.accent_color,
                       center=(self.rect.centerx, self.rect.bottom - 18))
