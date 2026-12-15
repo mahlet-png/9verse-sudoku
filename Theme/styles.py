@@ -1,21 +1,20 @@
-import random
-from theme.colors import NAVY, DEEP_BLUE
+from tkinter import *
+from PIL import Image, ImageTk
 
 def draw_space_background(canvas):
-    """Draw a simple starry-night background and soft cloud-like bands."""
-    def redraw(event=None):
-        canvas.delete("all")
-        w = max(canvas.winfo_width(), 2)
-        h = max(canvas.winfo_height(), 2)
-        canvas.create_rectangle(0, 0, w, h, fill=NAVY, outline=NAVY)
-        rng = random.Random(9)
-        for _ in range(150):
-            x, y = rng.randrange(w), rng.randrange(max(1, int(h * .72)))
-            radius = rng.choice([1, 1, 2])
-            canvas.create_oval(x, y, x+radius, y+radius, fill="#BFCBFF", outline="")
-        # Layered cloud bands near the bottom
-        for i, color in enumerate(["#273B7B", "#5266A0", "#9AA6CC", "#D8D9E8"]):
-            y = int(h * (.72 + i * .055))
-            canvas.create_oval(-w*.1, y, w*1.1, h*1.18,
-                               fill=color, outline=color)
-    canvas.bind("<Configure>", redraw)
+    orig_img = Image.open("Theme/Background/Home_Screen_1.png")
+    
+    w = max(canvas.winfo_width(), canvas.winfo_reqwidth())
+    h = max(canvas.winfo_height(), canvas.winfo_reqheight())
+    resized = orig_img.resize((w, h), Image.Resampling.LANCZOS)
+    canvas._bg_image = ImageTk.PhotoImage(resized)
+    hsbg = canvas.create_image(0, 0, image=canvas._bg_image, anchor="nw")
+
+    def resize_bg(event):
+        if event.width > 1 and event.height > 1:
+            new_img = orig_img.resize((event.width, event.height), Image.Resampling.LANCZOS)
+            canvas._bg_image = ImageTk.PhotoImage(new_img)
+            canvas.itemconfig(hsbg, image=canvas._bg_image)
+
+    canvas.bind("<Configure>", resize_bg)
+    return hsbg
