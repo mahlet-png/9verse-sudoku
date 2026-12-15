@@ -124,4 +124,53 @@ def is_safe(board, row, col, num):
     return True
 
 
+def _find_empty(board):
+   
+    for r in range(9):
+        for c in range(9):
+            if board[r][c] == 0:
+                return (r, c)
+    return None
+
+
+def _backtrack(board):
+    
+    empty = _find_empty(board)
+    
+    if empty is None:
+        return True
+
+    row, col = empty
+
+    for num in range(1, 10):
+        if is_safe(board, row, col, num):
+            board[row][col] = num  
+
+            if _backtrack(board):  
+                return True
+
+            board[row][col] = 0   
+
+    return False  
+
+
+def solve_sudoku(board):
+   
+    grid = [row[:] for row in board]
+
+    
+    for r in range(9):
+        for c in range(9):
+            val = grid[r][c]
+            if val != 0:
+                grid[r][c] = 0  
+                if not is_safe(grid, r, c, val):
+                    return None
+                grid[r][c] = val
+
+    if _backtrack(grid):
+        return grid
+    return None
+
+
     
