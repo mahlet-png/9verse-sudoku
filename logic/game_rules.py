@@ -172,5 +172,56 @@ def solve_sudoku(board):
         return grid
     return None
 
+def restart(self):
+       
+        self.board = [row[:] for row in self.initial_board]
+        self.check_count = 0
 
-    
+def load_puzzle(self, new_board, solution=None):
+       
+        self.initial_board = [row[:] for row in new_board]
+        self.board = [row[:] for row in new_board]
+
+        if solution is not None:
+            self.solution = [row[:] for row in solution]
+        else:
+            self.solution = solve_sudoku(new_board)
+
+        self.check_count = 0
+
+PUZZLES = {
+    "easy": [
+        [5, 3, 0, 0, 7, 0, 0, 0, 0],
+        [6, 0, 0, 1, 9, 5, 0, 0, 0],
+        [0, 9, 8, 0, 0, 0, 0, 6, 0],
+        [8, 0, 0, 0, 6, 0, 0, 0, 3],
+        [4, 0, 0, 8, 0, 3, 0, 0, 1],
+        [7, 0, 0, 0, 2, 0, 0, 0, 6],
+        [0, 6, 0, 0, 0, 0, 2, 8, 0],
+        [0, 0, 0, 4, 1, 9, 0, 0, 5],
+        [0, 0, 0, 0, 8, 0, 0, 7, 9],
+    ],
+    "medium": [
+        [0, 2, 0, 6, 0, 8, 0, 0, 0],
+        [5, 8, 0, 0, 0, 9, 7, 0, 0],
+        [0, 0, 0, 0, 4, 0, 0, 0, 0],
+        [3, 7, 0, 0, 0, 0, 5, 0, 0],
+        [6, 0, 0, 0, 0, 0, 0, 0, 4],
+        [0, 0, 8, 0, 0, 0, 0, 1, 3],
+        [0, 0, 0, 0, 2, 0, 0, 0, 0],
+        [0, 0, 9, 8, 0, 0, 0, 3, 6],
+        [0, 0, 0, 3, 0, 6, 0, 9, 0],
+    ],
+    "hard": [
+        [0, 0, 0, 0, 0, 0, 0, 1, 2],
+        [0, 0, 0, 0, 3, 5, 0, 0, 0],
+        [0, 0, 0, 6, 0, 0, 0, 7, 0],
+        [7, 0, 0, 0, 0, 0, 3, 0, 0],
+        [0, 0, 0, 4, 0, 0, 8, 0, 0],
+        [1, 0, 0, 0, 0, 0, 0, 0, 0],
+        [0, 0, 0, 1, 2, 0, 0, 0, 0],
+        [0, 8, 0, 0, 0, 0, 0, 4, 0],
+        [0, 5, 0, 0, 0, 0, 6, 0, 0],
+    ],
+}
+
