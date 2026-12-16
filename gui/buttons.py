@@ -38,6 +38,18 @@ TEXT = {
     "win_time": "Solved in {time}",
     "win_hints": "Hints used: {n}",
     "menu_title": "Menu",
+    "class_title": "Time for class",
+    "skip_class": "Skip class and continue game",
+    "play_after_class": "Keep playing after class",
+    "class_break_title": "Class break",
+    "class_break_message": "The game will resume when class is over",
+    "hints_remaining": "Hints left: {n}",
+    "victory_title": "Victory!",
+    "almost_title": "Almost there",
+    "try_again": "Try again",
+    "next_level": "Next level",
+    "trophy_title": "Sudoku Master",
+    "issued_from": "Issued from IS",
 }
 
 COLORS = {
@@ -105,6 +117,36 @@ def gradient_background():
         color = tuple(int(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
         pygame.draw.line(surf, color, (0, y), (WIDTH, y))
     return surf
+
+
+_aircraft_layout = None
+
+
+def draw_aircraft(surf):
+    """Draw subtle aircraft silhouettes at random, fixed positions."""
+    global _aircraft_layout
+    if _aircraft_layout is None:
+        rng = random.Random()
+        plane = pygame.Surface((56, 72), pygame.SRCALPHA)
+        pygame.draw.polygon(plane, (190, 207, 255, 190), [
+            (28, 2), (32, 14), (33, 27), (54, 40), (54, 46),
+            (33, 40), (33, 57), (41, 64), (41, 68), (28, 64),
+            (15, 68), (15, 64), (23, 57), (23, 40), (2, 46),
+            (2, 40), (23, 27), (24, 14),
+        ])
+        _aircraft_layout = []
+        for _ in range(11):
+            width = rng.randint(28, 48)
+            height = width * 72 // 56
+            image = pygame.transform.smoothscale(plane, (width, height))
+            image.set_alpha(rng.randint(55, 95))
+            image = pygame.transform.rotate(image, rng.randrange(360))
+            rect = image.get_rect(center=(
+                rng.randrange(WIDTH), rng.randrange(HEIGHT)))
+            _aircraft_layout.append((image, rect))
+
+    for image, rect in _aircraft_layout:
+        surf.blit(image, rect)
 
 
 def draw_text(surf, text, font, color, center=None, topleft=None):

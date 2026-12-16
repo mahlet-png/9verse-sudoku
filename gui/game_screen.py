@@ -25,20 +25,25 @@ logic/solver/puzzle teammates).  The `game` passed to GameScreen must offer:
     is_solved()          -> bool     board full and valid (S8)
     hints_used           -> int      attribute, shown under the Hint button
 
-Rows and columns are 0-based.  The timer lives here (display only): it starts
-with the first digit entered, pauses while the menu is open, stops on the win.
+Rows and columns are 0-based. The 15-minute countdown starts with the first
+board interaction, pauses while the menu is open, and stops on the win.
 """
+import random
+
 import pygame
 
 from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, LEVELS, Button, load_image,
                       gradient_background, get_font, get_title_font, draw_text,
-                      draw_panel)
+                      draw_panel, draw_aircraft)
 from .grid import SudokuGrid
 
 # ---- layout (pixels, 1280 x 720) ---------------------------------------
 GRID_X, GRID_Y, CELL = 207, 64, 71            # 9 * 71 = 639 px board
 PAD_X, PAD_Y, PAD_W, PAD_H = 74, GRID_Y, 72, 70
 TIME_BOX = (912, 74, 286, 145)
+GAME_TIME_LIMIT_MS = 15 * 60 * 1000
+CLASS_BREAK_MS = 45 * 60 * 1000
+HINT_LIMITS = {"easy": 10, "medium": 5, "hard": 2}
 
 # map keyboard keys to digits (top row and numeric keypad)
 DIGIT_KEYS = {}
@@ -70,8 +75,11 @@ class GameScreen:
         self.conflicts = set()
         self.elapsed_ms = 0
         self.timer_running = False
+        self.time_limit_reached = False
+        self.class_break_remaining_ms = CLASS_BREAK_MS
         self.finished = False
-        self.overlay = None                      # None / "menu" / "win"
+        self.overlay = None                      # None / menu / win / almost
+        self.confetti = []
 
         self._build_buttons()
 
@@ -84,17 +92,22 @@ class GameScreen:
                        font_size=34, accent_color=COLORS["accent"]))
 
         right_x = 912
-        actions = [
-            ("Erase", 235, lambda: self._erase()),
-            ("Hint", 305, lambda: self._hint()),
-            ("Undo", 375, lambda: self.game.undo()),
-            ("Check", 445, lambda: self._check()),
-            ("Restart", 515, lambda: self._restart()),
-        ]
+        self.hint_button = Button(
+            (right_x, 305, 286, 52), "Hint", self._hint, font_size=24,
+            enabled=self._hints_remaining() > 0,
+            accent_color=COLORS["accent"])
         self.action_buttons = [
-            Button((right_x, y, 286, 52), label, callback, font_size=24,
-                   accent_color=COLORS["accent"])
-            for label, y, callback in actions
+            Button((right_x, 235, 286, 52), "Erase", self._erase,
+                   font_size=24, accent_color=COLORS["accent"]),
+            self.hint_button,
+            Button((right_x, 375, 286, 52), "Undo", self.game.undo,
+                   font_size=24, accent_color=COLORS["accent"]),
+            Button((right_x, 445, 286, 52), "Check", self._check,
+                   font_size=24, accent_color=COLORS["accent"]),
+            Button((right_x, 515, 286, 52), "Restart", self._restart,
+                   font_size=24, accent_color=COLORS["accent"]),
+            Button((right_x, 585, 286, 52), "Complete", self._complete,
+                   font_size=24, accent_color=COLORS["accent"]),
         ]
         self.menu_button = Button((1138, 14, 100, 44), "Menu",
                                   lambda: self._open_overlay("menu"), font_size=20,
@@ -108,12 +121,35 @@ class GameScreen:
                    lambda: self.app.goto("levels"), font_size=28,
                    accent_color=COLORS["accent"]),
         ]
+        win_actions = []
+        level_keys = [key for key, _label in LEVELS]
+        level_index = level_keys.index(self.level) if self.level in level_keys else -1
+        if 0 <= level_index < len(level_keys) - 1:
+            next_level = level_keys[level_index + 1]
+            win_actions.append(
+                (TEXT["next_level"],
+                 lambda level=next_level: self.app.start_game(level)))
+        win_actions.extend([
+            ("Play again", lambda: self.app.start_game(self.level)),
+            ("Choose level", lambda: self.app.goto("levels")),
+        ])
+        button_top = 560 if self.level == "hard" else 350
         self.win_buttons = [
-            Button((490, 390, 300, 64), "Play again",
-                   lambda: self.app.start_game(self.level), font_size=28,
+            Button((470, button_top + index * 64, 340, 54), label, callback,
+                   font_size=23, accent_color=COLORS["accent"])
+            for index, (label, callback) in enumerate(win_actions)
+        ]
+        self.almost_buttons = [
+            Button((490, 390, 300, 64), TEXT["try_again"],
+                   lambda: self._open_overlay(None), font_size=28,
                    accent_color=COLORS["accent"]),
-            Button((490, 470, 300, 64), "Choose level",
-                   lambda: self.app.goto("levels"), font_size=28,
+        ]
+        self.class_buttons = [
+            Button((440, 340, 400, 64), TEXT["skip_class"],
+                   self._skip_class, font_size=21,
+                   accent_color=COLORS["accent"]),
+            Button((440, 420, 400, 64), TEXT["play_after_class"],
+                   self._start_class_break, font_size=21,
                    accent_color=COLORS["accent"]),
         ]
 
@@ -121,6 +157,23 @@ class GameScreen:
         self.overlay = overlay
         self.timer_running = (overlay is None and not self.finished
                               and self.elapsed_ms > 0)
+
+    def _skip_class(self):
+        self.overlay = None
+        self.timer_running = not self.finished
+
+    def _start_class_break(self):
+        self.class_break_remaining_ms = CLASS_BREAK_MS
+        self.timer_running = False
+        self.overlay = "class_break"
+
+    def _hints_remaining(self):
+        limit = HINT_LIMITS.get(self.level, 0)
+        used = getattr(self.game, "hints_used", 0)
+        return max(0, limit - used)
+
+    def _update_hint_button(self):
+        self.hint_button.enabled = self._hints_remaining() > 0
 
     def _selected_editable(self):
         if self.selected is None:
@@ -139,7 +192,6 @@ class GameScreen:
         self.timer_running = True
         self.wrong = set()
         self.conflicts = set()
-        self._finish_if_solved()
 
     def _erase(self):
         if self.overlay is None and self._selected_editable():
@@ -152,10 +204,11 @@ class GameScreen:
         self.note_mode = not self.note_mode
 
     def _hint(self):
-        if self.overlay is None and self.selected is not None:
+        if (self.overlay is None and self.selected is not None
+                and self._hints_remaining() > 0):
             self.game.hint(*self.selected)
             self.timer_running = True
-            self._finish_if_solved()
+            self._update_hint_button()
 
     def _check(self):
         if hasattr(self.game, "check"):
@@ -169,14 +222,51 @@ class GameScreen:
         self.conflicts = set()
         self.elapsed_ms = 0
         self.timer_running = False
+        self.time_limit_reached = False
+        self.class_break_remaining_ms = CLASS_BREAK_MS
         self.finished = False
         self.overlay = None
+        self._update_hint_button()
 
-    def _finish_if_solved(self):
-        if self.game.is_solved():
+    def _complete(self):
+        if self.overlay is not None:
+            return
+
+        self.wrong = set(self.game.check())
+        self.conflicts = set(self.game.conflicts())
+        if self.game.is_solved() and not self.wrong and not self.conflicts:
             self.finished = True
             self.timer_running = False
             self.overlay = "win"
+            self._start_confetti()
+        else:
+            self.timer_running = False
+            self.overlay = "almost"
+
+    def _start_confetti(self):
+        colors = [
+            (255, 215, 0), (255, 95, 109), (89, 218, 162),
+            (113, 183, 255), COLORS["white"],
+        ]
+        self.confetti = [
+            {
+                "x": random.randrange(WIDTH),
+                "y": random.randrange(-HEIGHT, HEIGHT),
+                "speed": random.uniform(100, 260),
+                "drift": random.uniform(-35, 35),
+                "size": random.randint(4, 8),
+                "color": random.choice(colors),
+            }
+            for _ in range(110)
+        ]
+
+    def _update_confetti(self, dt):
+        for piece in self.confetti:
+            piece["x"] += piece["drift"] * dt / 1000
+            piece["y"] += piece["speed"] * dt / 1000
+            if piece["y"] > HEIGHT:
+                piece["x"] = random.randrange(WIDTH)
+                piece["y"] = -random.randrange(10, 100)
 
     def handle_event(self, event):
         if self.overlay == "menu":
@@ -191,6 +281,20 @@ class GameScreen:
             for button in self.win_buttons:
                 if button.handle_event(event):
                     return
+            return
+
+        if self.overlay == "almost":
+            for button in self.almost_buttons:
+                if button.handle_event(event):
+                    return
+            return
+
+        if self.overlay == "class":
+            for button in self.class_buttons:
+                if button.handle_event(event):
+                    return
+            return
+        if self.overlay == "class_break":
             return
 
         if self.menu_button.handle_event(event):
@@ -224,16 +328,38 @@ class GameScreen:
                 self._toggle_note_mode()
 
     def update(self, dt):
-        if self.timer_running:
-            self.elapsed_ms += dt
+        if self.overlay == "win":
+            self._update_confetti(dt)
+        if self.overlay == "class_break":
+            self.class_break_remaining_ms = max(
+                0, self.class_break_remaining_ms - dt)
+            if self.class_break_remaining_ms == 0:
+                self.overlay = None
+                self.timer_running = not self.finished
+        elif self.timer_running:
+            if self.time_limit_reached:
+                self.elapsed_ms += dt
+            else:
+                self.elapsed_ms = min(self.elapsed_ms + dt, GAME_TIME_LIMIT_MS)
+                if self.elapsed_ms >= GAME_TIME_LIMIT_MS:
+                    self.time_limit_reached = True
+                    self.timer_running = False
+                    self.overlay = "class"
 
     def draw(self, surf):
+        if self.overlay == "class_break":
+            self._draw_class_break(surf)
+            return
+
         surf.blit(self.background, (0, 0))
+        draw_aircraft(surf)
         pygame.draw.rect(surf, COLORS["navy_dark"], (912, 74, 286, 145),
                          border_radius=18)
         draw_text(surf, TEXT["time"], get_font(24), COLORS["button_active"],
                   center=(1055, 105))
-        draw_text(surf, format_time(self.elapsed_ms), get_font(52),
+        shown_time_ms = (self.elapsed_ms if self.time_limit_reached
+                         else GAME_TIME_LIMIT_MS - self.elapsed_ms)
+        draw_text(surf, format_time(shown_time_ms), get_font(52),
                   COLORS["white"], center=(1055, 160))
 
         self.grid.draw(surf, self.game, self.selected, self.wrong,
@@ -244,14 +370,19 @@ class GameScreen:
         for button in self.action_buttons:
             button.draw(surf)
 
-        if getattr(self.game, "hints_used", 0):
-            draw_text(surf, "Hints: %d" % self.game.hints_used,
-                      get_font(18), COLORS["button_active"], center=(1055, 690))
+        draw_text(surf, TEXT["hints_remaining"].format(
+            n=self._hints_remaining()), get_font(18),
+            COLORS["button_active"], center=(1055, 690))
 
         if self.overlay == "menu":
             self._draw_overlay(surf, TEXT["menu_title"], self.menu_buttons)
         elif self.overlay == "win":
             self._draw_win_overlay(surf)
+        elif self.overlay == "almost":
+            self._draw_overlay(surf, TEXT["almost_title"],
+                               self.almost_buttons)
+        elif self.overlay == "class":
+            self._draw_class_overlay(surf)
 
     def _draw_overlay(self, surf, title, buttons):
         overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
@@ -264,6 +395,70 @@ class GameScreen:
             button.draw(surf)
 
     def _draw_win_overlay(self, surf):
-        self._draw_overlay(surf, TEXT["win_title"], self.win_buttons)
-        draw_text(surf, TEXT["win_time"].format(time=format_time(self.elapsed_ms)),
-                  get_font(24), COLORS["button_active"], center=(640, 350))
+        overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        overlay.fill(COLORS["dim"])
+        surf.blit(overlay, (0, 0))
+        for piece in self.confetti:
+            size = piece["size"]
+            pygame.draw.rect(surf, piece["color"],
+                             (round(piece["x"]), round(piece["y"]),
+                              size, size * 2))
+
+        if self.level == "hard":
+            draw_panel(surf, (340, 80, 600, 600), COLORS["navy_dark"],
+                       245, 24)
+            draw_text(surf, TEXT["victory_title"], get_title_font(52),
+                      COLORS["white"], center=(640, 135))
+            draw_text(surf, TEXT["win_time"].format(
+                time=format_time(self.elapsed_ms)), get_font(24),
+                COLORS["button_active"], center=(640, 195))
+            self._draw_trophy(surf)
+            draw_text(surf, TEXT["issued_from"], get_font(22),
+                      COLORS["white"], center=(640, 520))
+        else:
+            draw_panel(surf, (340, 125, 600, 470), COLORS["navy_dark"],
+                       245, 24)
+            draw_text(surf, TEXT["victory_title"], get_title_font(52),
+                      COLORS["white"], center=(640, 205))
+            draw_text(surf, TEXT["win_time"].format(
+                time=format_time(self.elapsed_ms)), get_font(24),
+                COLORS["button_active"], center=(640, 270))
+
+        for button in self.win_buttons:
+            button.draw(surf)
+
+    def _draw_trophy(self, surf):
+        gold = (246, 190, 54)
+        pygame.draw.ellipse(surf, gold, (510, 250, 100, 112), 15)
+        pygame.draw.ellipse(surf, gold, (670, 250, 100, 112), 15)
+        pygame.draw.polygon(surf, gold, [
+            (550, 235), (730, 235), (710, 350), (675, 390),
+            (605, 390), (570, 350),
+        ])
+        pygame.draw.rect(surf, gold, (620, 390, 40, 55))
+        pygame.draw.rect(surf, gold, (585, 435, 110, 18))
+        pygame.draw.rect(surf, gold, (570, 453, 140, 20))
+        draw_text(surf, TEXT["trophy_title"], get_font(22),
+                  (123, 75, 15), center=(640, 314))
+        draw_text(surf, TEXT["trophy_title"], get_font(22),
+                  (255, 225, 145), center=(640, 312))
+
+    def _draw_class_overlay(self, surf):
+        overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
+        overlay.fill(COLORS["dim"])
+        surf.blit(overlay, (0, 0))
+        draw_panel(surf, (360, 165, 560, 390), COLORS["navy_dark"], 245, 24)
+        draw_text(surf, TEXT["class_title"], get_title_font(48),
+                  COLORS["white"], center=(640, 245))
+        for button in self.class_buttons:
+            button.draw(surf)
+
+    def _draw_class_break(self, surf):
+        surf.fill(COLORS["navy_dark"])
+        draw_aircraft(surf)
+        draw_text(surf, TEXT["class_break_title"], get_title_font(56),
+                  COLORS["white"], center=(WIDTH // 2, 190))
+        draw_text(surf, format_time(self.class_break_remaining_ms),
+                  get_font(112), COLORS["white"], center=(WIDTH // 2, 355))
+        draw_text(surf, TEXT["class_break_message"], get_font(26),
+                  COLORS["button_active"], center=(WIDTH // 2, 500))

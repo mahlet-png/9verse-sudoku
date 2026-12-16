@@ -9,7 +9,8 @@ import math
 import pygame
 
 from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, load_image,
-                      gradient_background, get_font, get_title_font, draw_text)
+                      gradient_background, get_font, get_title_font, draw_text,
+                      draw_aircraft)
 
 
 class WelcomeScreen:
@@ -38,6 +39,7 @@ class WelcomeScreen:
     # ---------------------------------------------------------------- draw
     def draw(self, surf):
         surf.blit(self.background, (0, 0))
+        draw_aircraft(surf)
 
         if not self.has_artwork:                       # placeholder title
             draw_text(surf, "9 VERSE SUDOKU", get_title_font(130), COLORS["white"],

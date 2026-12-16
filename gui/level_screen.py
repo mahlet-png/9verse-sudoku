@@ -9,7 +9,7 @@ import pygame
 
 from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, LEVELS, Button, load_image,
                       gradient_background, get_font, get_title_font, draw_text,
-                      draw_panel)
+                      draw_panel, draw_aircraft)
 
 
 class LevelScreen:
@@ -52,6 +52,7 @@ class LevelScreen:
     # ---------------------------------------------------------------- draw
     def draw(self, surf):
         surf.blit(self.background, (0, 0))
+        draw_aircraft(surf)
         draw_panel(surf, (WIDTH // 2 - 330, 70, 660, 120), COLORS["navy_dark"],
                    alpha=200)
         draw_text(surf, TEXT["level_title"], get_title_font(58),
