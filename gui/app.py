@@ -1,8 +1,7 @@
 import pygame
 
 from .buttons import FPS, HEIGHT, TEXT, WIDTH
-from .game_screen import GameScreen
-from .level_screen import LevelScreen
+from .game_screen import GameScreen, LevelScreen
 from .welcome_screen import WelcomeScreen
 
 

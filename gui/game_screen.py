@@ -40,7 +40,7 @@ from .grid import SudokuGrid
 # ---- layout (pixels, 1280 x 720) ---------------------------------------
 GRID_X, GRID_Y, CELL = 207, 64, 71            # 9 * 71 = 639 px board
 PAD_X, PAD_Y, PAD_W, PAD_H = 74, GRID_Y, 72, 70
-TIME_BOX = (912, 74, 286, 145)
+TIME_BOX = (944, 70, 250, 118)
 GAME_TIME_LIMIT_MS = 15 * 60 * 1000
 CLASS_BREAK_MS = 45 * 60 * 1000
 HINT_LIMITS = {"easy": 10, "medium": 5, "hard": 2}
@@ -89,36 +89,36 @@ class GameScreen:
             rect = (PAD_X, PAD_Y + (digit - 1) * CELL, PAD_W, PAD_H)
             self.pad_buttons.append(
                 Button(rect, str(digit), lambda d=digit: self._enter_digit(d),
-                       font_size=34, accent_color=COLORS["accent"]))
+                       font_size=32, accent_color=COLORS["accent"]))
 
-        right_x = 912
+        right_x = TIME_BOX[0]
         self.hint_button = Button(
-            (right_x, 305, 286, 52), "Hint", self._hint, font_size=24,
+            (right_x, 322, TIME_BOX[2], 46), "Hint", self._hint, font_size=22,
             enabled=self._hints_remaining() > 0,
             accent_color=COLORS["accent"])
         self.action_buttons = [
-            Button((right_x, 235, 286, 52), "Erase", self._erase,
-                   font_size=24, accent_color=COLORS["accent"]),
+            Button((right_x, 210, TIME_BOX[2], 46), "Erase", self._erase,
+                   font_size=22, accent_color=COLORS["accent"]),
             self.hint_button,
-            Button((right_x, 375, 286, 52), "Undo", self.game.undo,
-                   font_size=24, accent_color=COLORS["accent"]),
-            Button((right_x, 445, 286, 52), "Check", self._check,
-                   font_size=24, accent_color=COLORS["accent"]),
-            Button((right_x, 515, 286, 52), "Restart", self._restart,
-                   font_size=24, accent_color=COLORS["accent"]),
-            Button((right_x, 585, 286, 52), "Complete", self._complete,
-                   font_size=24, accent_color=COLORS["accent"]),
+            Button((right_x, 378, TIME_BOX[2], 46), "Undo", self.game.undo,
+                   font_size=22, accent_color=COLORS["accent"]),
+            Button((right_x, 434, TIME_BOX[2], 46), "Check", self._check,
+                   font_size=22, accent_color=COLORS["accent"]),
+            Button((right_x, 490, TIME_BOX[2], 46), "Restart", self._restart,
+                   font_size=22, accent_color=COLORS["accent"]),
+            Button((right_x, 546, TIME_BOX[2], 46), "Complete", self._complete,
+                   font_size=22, accent_color=COLORS["accent"]),
         ]
-        self.menu_button = Button((1138, 14, 100, 44), "Menu",
-                                  lambda: self._open_overlay("menu"), font_size=20,
+        self.menu_button = Button((1150, 14, 90, 42), "Menu",
+                                  lambda: self._open_overlay("menu"), font_size=18,
                                   accent_color=COLORS["accent"])
 
         self.menu_buttons = [
-            Button((490, 330, 300, 64), "Resume",
-                   lambda: self._open_overlay(None), font_size=28,
+            Button((505, 330, 270, 54), "Resume",
+                   lambda: self._open_overlay(None), font_size=24,
                    accent_color=COLORS["accent"]),
-            Button((490, 410, 300, 64), "Back to levels",
-                   lambda: self.app.goto("levels"), font_size=28,
+            Button((505, 398, 270, 54), "Back to levels",
+                   lambda: self.app.goto("levels"), font_size=24,
                    accent_color=COLORS["accent"]),
         ]
         win_actions = []
@@ -133,23 +133,23 @@ class GameScreen:
             ("Play again", lambda: self.app.start_game(self.level)),
             ("Choose level", lambda: self.app.goto("levels")),
         ])
-        button_top = 560 if self.level == "hard" else 350
+        button_top = 550 if self.level == "hard" else 360
         self.win_buttons = [
-            Button((470, button_top + index * 64, 340, 54), label, callback,
-                   font_size=23, accent_color=COLORS["accent"])
+            Button((480, button_top + index * 58, 320, 48), label, callback,
+                   font_size=21, accent_color=COLORS["accent"])
             for index, (label, callback) in enumerate(win_actions)
         ]
         self.almost_buttons = [
-            Button((490, 390, 300, 64), TEXT["try_again"],
-                   lambda: self._open_overlay(None), font_size=28,
+            Button((500, 395, 280, 54), TEXT["try_again"],
+                   lambda: self._open_overlay(None), font_size=24,
                    accent_color=COLORS["accent"]),
         ]
         self.class_buttons = [
-            Button((440, 340, 400, 64), TEXT["skip_class"],
-                   self._skip_class, font_size=21,
+            Button((460, 340, 360, 54), TEXT["skip_class"],
+                   self._skip_class, font_size=19,
                    accent_color=COLORS["accent"]),
-            Button((440, 420, 400, 64), TEXT["play_after_class"],
-                   self._start_class_break, font_size=21,
+            Button((460, 410, 360, 54), TEXT["play_after_class"],
+                   self._start_class_break, font_size=19,
                    accent_color=COLORS["accent"]),
         ]
 
@@ -353,14 +353,15 @@ class GameScreen:
 
         surf.blit(self.background, (0, 0))
         draw_aircraft(surf)
-        pygame.draw.rect(surf, COLORS["navy_dark"], (912, 74, 286, 145),
-                         border_radius=18)
-        draw_text(surf, TEXT["time"], get_font(24), COLORS["button_active"],
-                  center=(1055, 105))
+        time_x, time_y, time_width, _ = TIME_BOX
+        time_center = time_x + time_width // 2
+        pygame.draw.rect(surf, COLORS["navy_dark"], TIME_BOX, border_radius=16)
+        draw_text(surf, TEXT["time"], get_font(20), COLORS["button_active"],
+                  center=(time_center, time_y + 27))
         shown_time_ms = (self.elapsed_ms if self.time_limit_reached
                          else GAME_TIME_LIMIT_MS - self.elapsed_ms)
-        draw_text(surf, format_time(shown_time_ms), get_font(52),
-                  COLORS["white"], center=(1055, 160))
+        draw_text(surf, format_time(shown_time_ms), get_font(44),
+                  COLORS["white"], center=(time_center, time_y + 76))
 
         self.grid.draw(surf, self.game, self.selected, self.wrong,
                        self.conflicts)
@@ -371,8 +372,8 @@ class GameScreen:
             button.draw(surf)
 
         draw_text(surf, TEXT["hints_remaining"].format(
-            n=self._hints_remaining()), get_font(18),
-            COLORS["button_active"], center=(1055, 690))
+            n=self._hints_remaining()), get_font(16),
+            COLORS["button_active"], center=(time_center, 610))
 
         if self.overlay == "menu":
             self._draw_overlay(surf, TEXT["menu_title"], self.menu_buttons)
@@ -388,9 +389,9 @@ class GameScreen:
         overlay = pygame.Surface((WIDTH, HEIGHT), pygame.SRCALPHA)
         overlay.fill(COLORS["dim"])
         surf.blit(overlay, (0, 0))
-        draw_panel(surf, (420, 220, 440, 320), COLORS["navy_dark"], 235, 24)
-        draw_text(surf, title, get_title_font(48), COLORS["white"],
-                  center=(640, 275))
+        draw_panel(surf, (430, 220, 420, 290), COLORS["navy_dark"], 235, 22)
+        draw_text(surf, title, get_title_font(44), COLORS["white"],
+                  center=(640, 270))
         for button in buttons:
             button.draw(surf)
 
@@ -456,9 +457,62 @@ class GameScreen:
     def _draw_class_break(self, surf):
         surf.fill(COLORS["navy_dark"])
         draw_aircraft(surf)
-        draw_text(surf, TEXT["class_break_title"], get_title_font(56),
+        draw_text(surf, TEXT["class_break_title"], get_title_font(50),
                   COLORS["white"], center=(WIDTH // 2, 190))
         draw_text(surf, format_time(self.class_break_remaining_ms),
-                  get_font(112), COLORS["white"], center=(WIDTH // 2, 355))
-        draw_text(surf, TEXT["class_break_message"], get_font(26),
+                  get_font(96), COLORS["white"], center=(WIDTH // 2, 355))
+        draw_text(surf, TEXT["class_break_message"], get_font(24),
                   COLORS["button_active"], center=(WIDTH // 2, 500))
+
+
+class LevelScreen:
+    """Choose a Sudoku level before starting a game."""
+
+    def __init__(self, app):
+        self.app = app
+        self.background = load_image("background.png", (WIDTH, HEIGHT),
+                                     alpha=False)
+        if self.background is None:
+            self.background = gradient_background()
+
+        width, height, gap = 380, 96, 24
+        left = (WIDTH - width) // 2
+        top = 230
+        self.level_buttons = []
+        for i, (key, label) in enumerate(LEVELS):
+            rect = (left, top + i * (height + gap), width, height)
+            self.level_buttons.append(
+                Button(rect, label, lambda k=key: self.app.start_game(k),
+                       font_size=36, accent_color=COLORS["accent"]))
+        self.back_button = Button((40, HEIGHT - 76, 136, 50), TEXT["back"],
+                                  lambda: self.app.goto("welcome"), 24,
+                                  accent_color=COLORS["accent"])
+        self.buttons = self.level_buttons + [self.back_button]
+
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                self.app.goto("welcome")
+                return
+            for i, key in enumerate((pygame.K_1, pygame.K_2, pygame.K_3)):
+                if event.key in (key, pygame.K_KP1 + i):
+                    self.app.start_game(LEVELS[i][0])
+                    return
+        for button in self.buttons:
+            if button.handle_event(event):
+                return
+
+    def update(self, dt):
+        pass
+
+    def draw(self, surf):
+        surf.blit(self.background, (0, 0))
+        draw_aircraft(surf)
+        draw_panel(surf, (WIDTH // 2 - 300, 72, 600, 112), COLORS["navy_dark"],
+                   alpha=200)
+        draw_text(surf, TEXT["level_title"], get_title_font(52),
+                  COLORS["white"], center=(WIDTH // 2, 112))
+        draw_text(surf, TEXT["level_hint"], get_font(20), COLORS["button_active"],
+                  center=(WIDTH // 2, 161))
+        for button in self.buttons:
+            button.draw(surf)
