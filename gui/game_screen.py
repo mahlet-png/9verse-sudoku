@@ -100,6 +100,8 @@ class GameScreen:
             Button((right_x, 210, TIME_BOX[2], 46), "Erase", self._erase,
                    font_size=22, accent_color=COLORS["accent"]),
             self.hint_button,
+            Button((right_x, 266, TIME_BOX[2], 46), "Note", self._toggle_note_mode,
+                   font_size=22, accent_color=COLORS["accent"]),
             Button((right_x, 378, TIME_BOX[2], 46), "Undo", self.game.undo,
                    font_size=22, accent_color=COLORS["accent"]),
             Button((right_x, 434, TIME_BOX[2], 46), "Check", self._check,
