@@ -326,7 +326,7 @@ class GameScreen:
                 dr, dc = ARROWS[event.key]
                 row, col = self.selected or (0, 0)
                 self.selected = ((row + dr) % 9, (col + dc) % 9)
-            elif event.key in (pygame.K_n, pygame.K_N):
+            elif event.key == pygame.K_n:
                 self._toggle_note_mode()
 
     def update(self, dt):
