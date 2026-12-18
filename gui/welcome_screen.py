@@ -9,13 +9,14 @@ import math
 import pygame
 
 from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, load_image,
-                      gradient_background, get_font, get_title_font, draw_text)
+                      gradient_background, get_font, get_title_font, draw_text,
+                      draw_aircraft)
 
 
 class WelcomeScreen:
     def __init__(self, app):
         self.app = app
-        self.background = load_image("welcome.png", (WIDTH, HEIGHT), alpha=False)
+        self.background = load_image("Theme/Background/HSImg.png", (WIDTH, HEIGHT), alpha=False)
         self.has_artwork = self.background is not None
         if not self.has_artwork:
             self.background = gradient_background()
@@ -38,6 +39,7 @@ class WelcomeScreen:
     # ---------------------------------------------------------------- draw
     def draw(self, surf):
         surf.blit(self.background, (0, 0))
+        draw_aircraft(surf)
 
         if not self.has_artwork:                       # placeholder title
             draw_text(surf, "9 VERSE SUDOKU", get_title_font(130), COLORS["white"],
@@ -46,6 +48,6 @@ class WelcomeScreen:
         # gently pulsing "click to begin" line
         pulse = 0.5 + 0.5 * math.sin(self.time_ms / 450)
         prompt = get_font(30).render(TEXT["welcome_prompt"], True,
-                                     COLORS["text_dark"])
+                                     COLORS["white"])
         prompt.set_alpha(int(120 + 135 * pulse))
         surf.blit(prompt, prompt.get_rect(center=(WIDTH // 2, HEIGHT - 48)))
