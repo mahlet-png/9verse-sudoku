@@ -33,6 +33,7 @@ class GameLevelTests(unittest.TestCase):
         self.assertEqual(
             {level: game.level for level, game in games.items()},
             {"easy": "easy", "medium": "medium", "hard": "hard"},
+            #levels:1Tv3_jQ7ZXvQTdl4driO966PuUGZ11e6G
         )
 
     def test_randomized_puzzles_stay_valid_and_unique(self):
