@@ -16,7 +16,7 @@ from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, load_image,
 class WelcomeScreen:
     def __init__(self, app):
         self.app = app
-        self.background = load_image("welcome.png", (WIDTH, HEIGHT), alpha=False)
+        self.background = load_image("Theme/Background/HSImg.png", (WIDTH, HEIGHT), alpha=False)
         self.has_artwork = self.background is not None
         if not self.has_artwork:
             self.background = gradient_background()

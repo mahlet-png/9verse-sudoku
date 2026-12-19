@@ -17,7 +17,9 @@ FPS = 60
 
 # assets/ sits next to the gui/ folder:  9verse-sudoku/assets/...
 _GUI_DIR = os.path.dirname(os.path.abspath(__file__))
+_PROJECT_DIR = os.path.dirname(_GUI_DIR)
 ASSET_DIR = os.path.normpath(os.path.join(_GUI_DIR, "..", "assets"))
+
 
 # (key used by the logic side, label shown on the button)
 LEVELS = [
@@ -101,6 +103,10 @@ def get_title_font(size):
 
 def load_image(filename, size=None, alpha=True):
     path = os.path.join(ASSET_DIR, filename)
+    if not os.path.isfile(path):
+        path = os.path.join(_GUI_DIR, filename)
+    if not os.path.isfile(path):
+        path = os.path.join(_PROJECT_DIR, filename)
     if not os.path.isfile(path):
         return None
     image = pygame.image.load(path)

@@ -65,7 +65,7 @@ class GameScreen:
         self.app = app
         self.level = level                       # "easy" / "medium" / "hard"
         self.game = game
-        self.background = load_image("background.png", (WIDTH, HEIGHT),
+        self.background = load_image("Theme/Background/BGImg.png", (WIDTH, HEIGHT),
                                      alpha=False) or gradient_background()
         self.grid = SudokuGrid(GRID_X, GRID_Y, CELL)
 
@@ -100,6 +100,8 @@ class GameScreen:
             Button((right_x, 210, TIME_BOX[2], 46), "Erase", self._erase,
                    font_size=22, accent_color=COLORS["accent"]),
             self.hint_button,
+            Button((right_x, 266, TIME_BOX[2], 46), "Note", self._toggle_note_mode,
+                   font_size=22, accent_color=COLORS["accent"]),
             Button((right_x, 378, TIME_BOX[2], 46), "Undo", self.game.undo,
                    font_size=22, accent_color=COLORS["accent"]),
             Button((right_x, 434, TIME_BOX[2], 46), "Check", self._check,
@@ -324,7 +326,7 @@ class GameScreen:
                 dr, dc = ARROWS[event.key]
                 row, col = self.selected or (0, 0)
                 self.selected = ((row + dr) % 9, (col + dc) % 9)
-            elif event.key in (pygame.K_n, pygame.K_N):
+            elif event.key == pygame.K_n:
                 self._toggle_note_mode()
 
     def update(self, dt):
@@ -470,7 +472,7 @@ class LevelScreen:
 
     def __init__(self, app):
         self.app = app
-        self.background = load_image("background.png", (WIDTH, HEIGHT),
+        self.background = load_image("Theme/Background/HSImg.png", (WIDTH, HEIGHT),
                                      alpha=False)
         if self.background is None:
             self.background = gradient_background()
