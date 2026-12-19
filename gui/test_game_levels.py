@@ -1,7 +1,10 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import pygame
 
 from .app import SudokuApp
+from .buttons import Button
 from puzzle.puzzle import randomize_puzzle, parse_puzzle
 from puzzle.puzzle import validate_puzzle, has_unique_solution
 
@@ -38,6 +41,21 @@ class GameLevelTests(unittest.TestCase):
 
             self.assertTrue(validate_puzzle(board))
             self.assertTrue(has_unique_solution(board))
+
+    def test_button_click_plays_sound_and_runs_callback(self):
+        callback = Mock()
+        with patch("gui.buttons.get_font"):
+            button = Button((10, 10, 100, 40), "Test", callback)
+        event = pygame.event.Event(
+            pygame.MOUSEBUTTONDOWN,
+            {"button": 1, "pos": (20, 20)},
+        )
+
+        with patch("gui.buttons.play_click") as play_click:
+            self.assertTrue(button.handle_event(event))
+
+        play_click.assert_called_once_with()
+        callback.assert_called_once_with()
 
 
 if __name__ == "__main__":

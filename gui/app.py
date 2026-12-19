@@ -9,6 +9,10 @@ from logic.game_rules import create_game
 class SudokuApp:
     def __init__(self, game_factory=None):
         pygame.init()
+        try:
+            pygame.mixer.init()
+        except pygame.error:
+            pass
         pygame.display.set_caption(TEXT["window_title"])
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         self.clock = pygame.time.Clock()

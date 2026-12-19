@@ -11,6 +11,7 @@ import pygame
 from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, load_image,
                       gradient_background, get_font, get_title_font, draw_text,
                       draw_aircraft)
+from .audio import play_click
 
 
 class WelcomeScreen:
@@ -25,6 +26,7 @@ class WelcomeScreen:
     # -------------------------------------------------------------- events
     def handle_event(self, event):
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            play_click()
             self.app.goto("levels")
         elif event.type == pygame.KEYDOWN:
             if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):

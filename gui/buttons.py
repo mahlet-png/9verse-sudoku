@@ -11,6 +11,8 @@ import random
 
 import pygame
 
+from .audio import play_click
+
 # ---------------------------------------------------------------- constants
 WIDTH, HEIGHT = 1280, 720          # 16:9, same ratio as the design mock-ups
 FPS = 60
@@ -190,6 +192,7 @@ class Button:
             self.hovered = self.rect.collidepoint(event.pos)
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if self.enabled and self.rect.collidepoint(event.pos):
+                play_click()
                 if self.callback:
                     self.callback()
                 return True
