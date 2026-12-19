@@ -11,7 +11,7 @@ import random
 
 import pygame
 
-from .audio import play_click
+from audio import play_click
 
 # ---------------------------------------------------------------- constants
 WIDTH, HEIGHT = 1280, 720          # 16:9, same ratio as the design mock-ups

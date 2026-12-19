@@ -11,7 +11,7 @@ import pygame
 from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, load_image,
                       gradient_background, get_font, get_title_font, draw_text,
                       draw_aircraft)
-from .audio import play_click
+from audio import play_click
 
 
 class WelcomeScreen:
