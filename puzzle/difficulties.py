@@ -1,6 +1,6 @@
 """Difficulty settings for the Sudoku game."""
 
-from .puzzle import get_difficulties, parse_puzzle
+from .puzzle import get_difficulties, get_random_puzzle
 
 
 DIFFICULTY_DESCRIPTIONS = {
@@ -25,7 +25,7 @@ def get_puzzle_by_difficulty(level):
     if level not in get_difficulties():
         raise ValueError("Unknown difficulty level")
 
-    return parse_puzzle(level)
+    return get_random_puzzle(level)
 
 
 def get_all_difficulties():

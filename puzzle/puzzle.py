@@ -1,5 +1,7 @@
 """Sudoku puzzle data and validation functions."""
 
+import random
+
 # Zero represents an empty cell.
 
 PUZZLES = {
@@ -65,6 +67,64 @@ def remap_digits(board, offset):
         [mapping[number] for number in row]
         for row in board
     ]
+
+
+def randomize_puzzle(board, rng=None):
+    """Return a randomized copy of a Sudoku board.
+
+    Digit permutations and Sudoku-safe row/column changes preserve all
+    Sudoku constraints, clues, and the puzzle's solution uniqueness.
+    """
+    if rng is None:
+        rng = random
+
+    randomized = [row[:] for row in board]
+
+    if rng.randrange(2):
+        randomized = [list(row) for row in zip(*randomized)]
+
+    # Shuffle bands, then shuffle the rows within each band.
+    bands = list(range(3))
+    rng.shuffle(bands)
+    row_indices = []
+    for band in bands:
+        rows = [band * 3 + offset for offset in range(3)]
+        rng.shuffle(rows)
+        row_indices.extend(rows)
+    randomized = [randomized[row][:] for row in row_indices]
+
+    # Shuffle stacks, then shuffle the columns within each stack.
+    stacks = list(range(3))
+    rng.shuffle(stacks)
+    column_indices = []
+    for stack in stacks:
+        columns = [stack * 3 + offset for offset in range(3)]
+        rng.shuffle(columns)
+        column_indices.extend(columns)
+    randomized = [
+        [row[column] for column in column_indices]
+        for row in randomized
+    ]
+
+    digits = list(range(1, 10))
+    rng.shuffle(digits)
+    mapping = {
+        0: 0,
+        **{
+            digit: digits[index]
+            for index, digit in enumerate(range(1, 10))
+        }
+    }
+
+    return [
+        [mapping[number] for number in row]
+        for row in randomized
+    ]
+
+
+def get_random_puzzle(level, rng=None):
+    """Return a randomized copy of a puzzle for the selected level."""
+    return randomize_puzzle(parse_puzzle(level), rng=rng)
 
 
 def validate_puzzle(board):

@@ -8,6 +8,7 @@ solutions. No Pygame or visual code belongs in this module.
 # for compatibility with the team's earlier standalone functions.
 from solver import count_solutions, is_safe, is_valid_board as validate_board
 from solver import solve_sudoku
+from puzzle.puzzle import randomize_puzzle
 
 # Keep these limits consistent with gui/game_screen.py.
 HINT_LIMITS = {"easy": 10, "medium": 5, "hard": 2}
@@ -271,4 +272,4 @@ def create_game(level):
     """Create an independent game for SudokuApp's game_factory(level)."""
     if type(level) is not str or level not in PUZZLES:
         raise ValueError("Unknown difficulty level")
-    return SudokuGame(PUZZLES[level], level=level)
+    return SudokuGame(randomize_puzzle(PUZZLES[level]), level=level)

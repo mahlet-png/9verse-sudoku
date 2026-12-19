@@ -2,6 +2,8 @@ import unittest
 from unittest.mock import patch
 
 from .app import SudokuApp
+from puzzle.puzzle import randomize_puzzle, parse_puzzle
+from puzzle.puzzle import validate_puzzle, has_unique_solution
 
 
 class GameLevelTests(unittest.TestCase):
@@ -29,6 +31,13 @@ class GameLevelTests(unittest.TestCase):
             {level: game.level for level, game in games.items()},
             {"easy": "easy", "medium": "medium", "hard": "hard"},
         )
+
+    def test_randomized_puzzles_stay_valid_and_unique(self):
+        for level in ("easy", "medium", "hard"):
+            board = randomize_puzzle(parse_puzzle(level))
+
+            self.assertTrue(validate_puzzle(board))
+            self.assertTrue(has_unique_solution(board))
 
 
 if __name__ == "__main__":
