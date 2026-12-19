@@ -11,8 +11,6 @@ import random
 
 import pygame
 
-from audio import play_click
-
 # ---------------------------------------------------------------- constants
 WIDTH, HEIGHT = 1280, 720          # 16:9, same ratio as the design mock-ups
 FPS = 60
@@ -21,6 +19,78 @@ FPS = 60
 _GUI_DIR = os.path.dirname(os.path.abspath(__file__))
 _PROJECT_DIR = os.path.dirname(_GUI_DIR)
 ASSET_DIR = os.path.normpath(os.path.join(_GUI_DIR, "..", "assets"))
+AUDIO_DIR = os.path.normpath(os.path.join(_PROJECT_DIR, "audio"))
+_click_sound = None
+_muted = False
+
+
+def is_muted():
+    """Return whether application sounds are muted."""
+    return _muted
+
+
+def toggle_mute():
+    """Toggle all application sounds and return the new muted state."""
+    global _muted
+    _muted = not _muted
+
+    try:
+        if _muted:
+            pygame.mixer.music.pause()
+        else:
+            pygame.mixer.music.unpause()
+    except (AttributeError, pygame.error):
+        pass
+
+    return _muted
+
+
+def start_bgm():
+    """Start the background music loop, respecting the mute state."""
+    try:
+        if not pygame.mixer.get_init():
+            pygame.mixer.init()
+
+        path = os.path.join(AUDIO_DIR, "BGM.mp3")
+        if not os.path.isfile(path):
+            return
+
+        pygame.mixer.music.load(path)
+        pygame.mixer.music.play(loops=-1)
+        if _muted:
+            pygame.mixer.music.pause()
+    except (AttributeError, pygame.error, OSError):
+        pass
+
+
+def stop_bgm():
+    """Stop the background music."""
+    try:
+        pygame.mixer.music.stop()
+    except (AttributeError, pygame.error):
+        pass
+
+
+def play_click():
+    """Play the button click sound, safely ignoring unavailable audio."""
+    global _click_sound
+
+    if _muted:
+        return
+
+    try:
+        if pygame.mixer.get_init() is None:
+            pygame.mixer.init()
+
+        if _click_sound is None:
+            path = os.path.join(AUDIO_DIR, "click.mp3")
+            if not os.path.isfile(path):
+                return
+            _click_sound = pygame.mixer.Sound(path)
+
+        _click_sound.play()
+    except (AttributeError, pygame.error, OSError):
+        pass
 
 
 # (key used by the logic side, label shown on the button)

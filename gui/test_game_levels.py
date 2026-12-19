@@ -4,7 +4,7 @@ from unittest.mock import Mock, patch
 import pygame
 
 from .app import SudokuApp
-from .buttons import Button
+from .buttons import Button, is_muted, toggle_mute, start_bgm, stop_bgm
 from puzzle.puzzle import randomize_puzzle, parse_puzzle
 from puzzle.puzzle import validate_puzzle, has_unique_solution
 
@@ -56,6 +56,26 @@ class GameLevelTests(unittest.TestCase):
 
         play_click.assert_called_once_with()
         callback.assert_called_once_with()
+
+    def test_audio_mute_toggle_is_stateful(self):
+        while is_muted():
+            toggle_mute()
+
+        self.assertFalse(is_muted())
+        self.assertTrue(toggle_mute())
+        self.assertTrue(is_muted())
+        self.assertFalse(toggle_mute())
+
+    def test_start_bgm_loads_and_loops_music(self):
+        with (
+            patch("gui.buttons.pygame.mixer.get_init", return_value=(44100, -16, 2, 512)),
+            patch("gui.buttons.pygame.mixer.music.load") as load,
+            patch("gui.buttons.pygame.mixer.music.play") as play,
+        ):
+            start_bgm()
+
+        load.assert_called_once()
+        play.assert_called_once_with(loops=-1)
 
 
 if __name__ == "__main__":

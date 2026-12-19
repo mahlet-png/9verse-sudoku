@@ -10,8 +10,7 @@ import pygame
 
 from .buttons import (WIDTH, HEIGHT, COLORS, TEXT, load_image,
                       gradient_background, get_font, get_title_font, draw_text,
-                      draw_aircraft)
-from audio import play_click
+                      draw_aircraft, play_click)
 
 
 class WelcomeScreen:
@@ -25,6 +24,8 @@ class WelcomeScreen:
 
     # -------------------------------------------------------------- events
     def handle_event(self, event):
+        if self.app.mute_button.handle_event(event):
+            return
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             play_click()
             self.app.goto("levels")
@@ -42,6 +43,7 @@ class WelcomeScreen:
     def draw(self, surf):
         surf.blit(self.background, (0, 0))
         draw_aircraft(surf)
+        self.app.mute_button.draw(surf)
 
         if not self.has_artwork:                       # placeholder title
             draw_text(surf, "9 VERSE SUDOKU", get_title_font(130), COLORS["white"],

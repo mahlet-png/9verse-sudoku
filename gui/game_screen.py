@@ -271,6 +271,8 @@ class GameScreen:
                 piece["y"] = -random.randrange(10, 100)
 
     def handle_event(self, event):
+        if self.app.mute_button.handle_event(event):
+            return
         if self.overlay == "menu":
             for button in self.menu_buttons:
                 if button.handle_event(event):
@@ -367,6 +369,7 @@ class GameScreen:
 
         self.grid.draw(surf, self.game, self.selected, self.wrong,
                        self.conflicts)
+        self.app.mute_button.draw(surf)
         self.menu_button.draw(surf)
         for button in self.pad_buttons:
             button.draw(surf)
@@ -459,6 +462,7 @@ class GameScreen:
     def _draw_class_break(self, surf):
         surf.fill(COLORS["navy_dark"])
         draw_aircraft(surf)
+        self.app.mute_button.draw(surf)
         draw_text(surf, TEXT["class_break_title"], get_title_font(50),
                   COLORS["white"], center=(WIDTH // 2, 190))
         draw_text(surf, format_time(self.class_break_remaining_ms),
@@ -492,6 +496,8 @@ class LevelScreen:
         self.buttons = self.level_buttons + [self.back_button]
 
     def handle_event(self, event):
+        if self.app.mute_button.handle_event(event):
+            return
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 self.app.goto("welcome")
@@ -510,6 +516,7 @@ class LevelScreen:
     def draw(self, surf):
         surf.blit(self.background, (0, 0))
         draw_aircraft(surf)
+        self.app.mute_button.draw(surf)
         draw_panel(surf, (WIDTH // 2 - 300, 72, 600, 112), COLORS["navy_dark"],
                    alpha=200)
         draw_text(surf, TEXT["level_title"], get_title_font(52),
